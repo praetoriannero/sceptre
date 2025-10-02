@@ -2,14 +2,16 @@ extern crate libc;
 extern crate nfqueue;
 use etherparse::SlicedPacket;
 use is_root::is_root;
-use log::{error, info};
-// use std::fmt::Write;
+use log::info;
 
 fn callback(msg: &nfqueue::Message, _temp: &mut ()) {
+    println!("Entering callback function");
     let payload_data = msg.get_payload();
     match SlicedPacket::from_ip(&payload_data) {
         Ok(ip_pdu) => {
-            println!("{:?}", ip_pdu)
+            println!("{:?}", ip_pdu);
+            let ip_payload: Option<&etherparse::IpPayloadSlice<'_>> = ip_pdu.ip_payload();
+            println!("{:?}", ip_payload);
         }
         Err(_) => (),
     };
@@ -21,7 +23,7 @@ fn main() {
     info!("Creating queue");
 
     if !is_root() {
-        println!("Not running as root user! Exiting.");
+        eprintln!("Not running as root user! Exiting.");
         return;
     }
     q.open();
